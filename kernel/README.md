@@ -40,6 +40,12 @@
    `sw_ctrl` 状态）。因此删掉 `wcn3990-pmu` 节点与 `sw_ctrl` pinctrl，让 `&wifi` /
    蓝牙**直接由 PM8998 轨供电**，与 beryllium、polaris 的做法一致。
    （以上两点 dipper.patch 顶部注释里有更详细的原文说明，可对照阅读。）
+4. **恢复 TrustZone 保留内存 `tz_mem`（r84）**：原补丁 `/delete-node/ &tz_mem;` 后只保留了
+   2 MiB 的 `old-rmtfs@88f00000`，于是 `0x86200000-0x8aafffff` 被当作普通内存交给 Linux。
+   页缓存一涨（如读大文件、`docker save`）就会用到这段 TrustZone 内存，手机直接死机。
+   现改为 `tz_mem: memory@86200000`，大小 `0x4900000`、`no-map`（与 Poco F1 及原厂
+   `removed_region` 一致，并覆盖原 `old-rmtfs`）。可用 `grep -i "system ram" /proc/iomem`
+   验证该区间不再出现。
 
 ## 改动 2：`dipper-stmfts5-scan-mode.patch`（触控 stmfts 扫描模式）
 

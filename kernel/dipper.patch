@@ -181,11 +181,11 @@ diff -Naur a/arch/arm64/boot/dts/qcom/sdm845-xiaomi-dipper-common.dtsi b/arch/ar
 +		};
 +
 +		/*
-+		 * It seems like reserving the old rmtfs_mem region is
-+		 * also needed to prevent random crashes
++		 * TrustZone memory, as on Poco F1 and stock (removed_region).
++		 * Without it Linux hard-hangs once the page cache grows.
 +		 */
-+		old-rmtfs@88f00000 {
-+			reg = <0 0x88f00000 0 0x200000>;
++		tz_mem: memory@86200000 {
++			reg = <0 0x86200000 0 0x4900000>;
 +			no-map;
 +		};
 +
